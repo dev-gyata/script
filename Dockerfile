@@ -30,7 +30,10 @@ RUN pip install --no-cache-dir \
     openpyxl==3.1.2 \
     shapely==2.1.2 \
     fiona==1.10.1 \
-    pyproj==3.7.2
+    pyproj==3.7.2 \
+    celery \
+    redis \
+    python-dotenv
 
 # Create necessary directories
 RUN mkdir -p /data/ArcGIS_Online/Backups/Text_Logs \
@@ -38,8 +41,9 @@ RUN mkdir -p /data/ArcGIS_Online/Backups/Text_Logs \
 
 WORKDIR /app
 
-# Copy the script
-COPY backup_script_1.py backups_list.xlsx /app/
+# Copy the script and app
+COPY . /app/
+
 
 # Mount point for data
 VOLUME ["/data"]
