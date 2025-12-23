@@ -1,0 +1,40 @@
+# Python
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+
+# ArcGIS Data and Backups (IMPORTANT: prevents image bloat)
+test/data/
+backups_output/
+*.xlsx
+*.shp
+*.dbf
+*.shx
+*.prj
+
+# Logs
+*.txt
+!requirements.txt
+Backups/Text_Logs/
+Backups/Backup_Error_Log/
+
+# Environment and Secrets
+# .env
+.venv
+.dockerignore
+
+# Git
+.git
+.gitignore
+
+# IDEs
+.vscode/
+.idea/
+.DS_Store

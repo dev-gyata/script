@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  gis-backup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agol-backup
+    volumes:
+      # Mount your local data directory to container's /data
+      - ./data:/data
+      # Optional: mount the backup list from a different location
+      # - ./Backups_List.xlsx:/data/ArcGIS_Online/Backups/Backups_List.xlsx:ro
+    environment:
+      # ArcGIS Online credentials (loaded from .env file)
+      - AGOL_USERNAME=${AGOL_USERNAME}
+      - AGOL_PASSWORD=${AGOL_PASSWORD}
+      - AGOL_ORG_URL=${AGOL_ORG_URL:-https://www.arcgis.com}
+      # Python buffering (ensures logs appear immediately)
+      - PYTHONUNBUFFERED=1
+    # Default: use the backup list in /data/ArcGIS_Online/Backups/Backups_List.xlsx
+    # To specify a different file, uncomment and modify:
+    # command: python backup_script.py /data/custom_backup_list.xlsx
+    restart: "no"
+    # Optional: set memory limits
+    # mem_limit: 2g
+    # Optional: set CPU limits
+    # cpus: 2
+
+  # Optional: scheduled backup service (runs monthly)
+  gis-backup-scheduled:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agol-backup-scheduled
+    profiles:
+      - scheduled
+    volumes:
+      - ./data:/data
+    environment:
+      - AGOL_USERNAME=${AGOL_USERNAME}
+      - AGOL_PASSWORD=${AGOL_PASSWORD}
+      - AGOL_ORG_URL=${AGOL_ORG_URL:-https://www.arcgis.com}
+      - PYTHONUNBUFFERED=1
+    # Run with cron schedule (every 1st of month at 2 AM)
+    # echo '0 2 1 * * cd /app && python backup_script_1.py' > /etc/crontabs/root &&
+    command: >
+      sh -c "
+      echo '* * * * * cd /app && python backup_script_1.py' > /etc/crontabs/root &&
+      crond -f -l 2
+      "
+    restart: unless-stopped
+    
